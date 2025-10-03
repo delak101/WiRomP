@@ -8,8 +8,9 @@ This is a .NET Web API project for the NASA SPACE APPS competition 2025. The pro
 
 - **Competition**: NASA SPACE APPS 2025
 - **Challenge**: "Will It Rain On My Parade?"
-- **Technology Stack**: .NET 8 Web API, NASA Earthdata API integration
+- **Technology Stack**: .NET 8 Web API, NASA Earthdata API integration, Docker containerization
 - **Purpose**: Provide weather predictions for outdoor events, specifically parades
+- **Deployment**: Supports Docker for cloud deployment
 
 ## Key Components
 
@@ -46,3 +47,10 @@ This is a .NET Web API project for the NASA SPACE APPS competition 2025. The pro
 - Store API tokens securely using configuration system or user secrets
 - Use dependency injection for HttpClient to avoid socket exhaustion
 - Configure CORS for frontend integration
+- Support Docker environment variables for containerized deployments
+
+## Docker & Deployment
+
+- Dockerfile and docker-compose.yml for containerization
+- Cloud deployment support for Azure and AWS
+- Environment variable-based configuration for secure deployments

@@ -1,0 +1,15 @@
+version: '3.4'
+
+services:
+  nasaspaceappsapi:
+    image: nasaspaceappsapi
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+      - "8443:443"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - EarthdataApi__Token=${EARTHDATA_API_TOKEN}
+    restart: always

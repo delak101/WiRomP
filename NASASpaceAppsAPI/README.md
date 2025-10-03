@@ -42,11 +42,14 @@ This project was created for the NASA SPACE APPS 2025 competition to address the
 
 ### Prerequisites
 
-- .NET 8 SDK
+- .NET 8 SDK (for local development)
+- Docker and Docker Compose (for containerized deployment)
 - NASA Earthdata account (for API token)
-- Visual Studio Code or Visual Studio
+- Visual Studio Code or Visual Studio (for local development)
 
 ### Installation
+
+#### Option 1: Local Development
 
 1. **Clone the repository**
    ```bash
@@ -89,6 +92,64 @@ This project was created for the NASA SPACE APPS 2025 competition to address the
 5. **Access the API**
    - API Base URL: `https://localhost:7000` or `http://localhost:5000`
    - Swagger Documentation: `https://localhost:7000/swagger`
+
+#### Option 2: Docker Deployment
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd NASASpaceAppsAPI
+   ```
+
+2. **Set your Earthdata API token as an environment variable**
+   
+   On Windows PowerShell:
+   ```powershell
+   $env:EARTHDATA_API_TOKEN="YOUR_EARTHDATA_API_TOKEN"
+   ```
+   
+   On Linux/macOS:
+   ```bash
+   export EARTHDATA_API_TOKEN="YOUR_EARTHDATA_API_TOKEN"
+   ```
+
+3. **Build and start the Docker container**
+   ```bash
+   docker-compose up -d
+   ```
+
+4. **Access the API**
+   - API Base URL: `http://localhost:8080` or `https://localhost:8443`
+   - Swagger Documentation: `http://localhost:8080/swagger`
+
+#### Option 3: Kubernetes Deployment
+
+1. **Build and push the Docker image to your registry**
+   ```bash
+   docker build -t your-registry/nasaspaceappsapi:latest .
+   docker push your-registry/nasaspaceappsapi:latest
+   ```
+
+2. **Update the Kubernetes deployment file**
+   - Edit `kubernetes-deployment.yml`
+   - Update the image name to point to your registry
+   - Create the base64-encoded secret for your NASA Earthdata API token:
+     ```bash
+     echo -n "YOUR_EARTHDATA_API_TOKEN" | base64
+     ```
+   - Replace `YOUR_BASE64_ENCODED_TOKEN` in the file with the output
+
+3. **Apply the Kubernetes configuration**
+   ```bash
+   kubectl apply -f kubernetes-deployment.yml
+   ```
+
+4. **Access the API**
+   - Get the external IP/hostname:
+     ```bash
+     kubectl get service nasaspaceappsapi-service
+     ```
+   - Access the Swagger documentation at `http://<external-ip>/swagger`
 
 ## 📋 API Endpoints
 
@@ -209,6 +270,142 @@ This project is part of the NASA SPACE APPS 2025 competition.
 - [NASA SPACE APPS](https://www.spaceappschallenge.org/)
 - [.NET Documentation](https://docs.microsoft.com/dotnet/)
 - [ASP.NET Core](https://docs.microsoft.com/aspnet/core/)
+- [Railway Documentation](https://docs.railway.app/)
+- [Render Documentation](https://render.com/docs)
+- [Vercel Documentation](https://vercel.com/docs)
+- [VERCEL_DEPLOYMENT.md](./VERCEL_DEPLOYMENT.md) - Special instructions for Vercel deployment
+
+## ☁️ Cloud Deployment
+
+### Railway (Recommended for simplicity)
+
+Railway is ideal for quick deployments with minimal configuration:
+
+1. **Sign up for Railway**
+   - Go to [Railway.app](https://railway.app/) and create an account
+
+2. **Install the Railway CLI** (optional)
+   ```bash
+   npm i -g @railway/cli
+   railway login
+   ```
+
+3. **Deploy your project**
+   
+   **Option A: Deploy from GitHub**
+   - Connect your GitHub account to Railway
+   - Select this repository
+   - Set the environment variable:
+     - `EarthdataApi__Token` = `YOUR_EARTHDATA_API_TOKEN`
+   - Railway will automatically detect the Dockerfile and deploy it
+
+   **Option B: Deploy via CLI**
+   ```bash
+   # Navigate to project directory
+   railway up
+   ```
+
+4. **Access your API**
+   - Railway will provide a URL for your deployed service
+   - Access Swagger at `https://<your-railway-url>/swagger`
+
+### Render
+
+Render provides easy deployment for containerized applications:
+
+1. **Sign up for Render**
+   - Go to [Render.com](https://render.com/) and create an account
+
+2. **Deploy your Web Service**
+   - Click "New +" and select "Web Service"
+   - Connect your GitHub repository
+   - Select "Deploy from Dockerfile"
+   - Add the environment variable:
+     - Key: `EarthdataApi__Token`
+     - Value: `YOUR_EARTHDATA_API_TOKEN`
+   - Click "Create Web Service"
+
+3. **Access your API**
+   - Render will provide a URL like `https://nasaspaceappsapi.onrender.com`
+   - Access Swagger at `https://<your-render-url>/swagger`
+
+### Azure App Service
+
+1. **Push your Docker image to Azure Container Registry (ACR)**
+   ```bash
+   # Login to Azure
+   az login
+   
+   # Create a resource group
+   az group create --name nasaSpaceAppsRg --location eastus
+   
+   # Create an Azure Container Registry
+   az acr create --resource-group nasaSpaceAppsRg --name <your-acr-name> --sku Basic
+   
+   # Log in to ACR
+   az acr login --name <your-acr-name>
+   
+   # Tag your image
+   docker tag nasaspaceappsapi <your-acr-name>.azurecr.io/nasaspaceappsapi:latest
+   
+   # Push to ACR
+   docker push <your-acr-name>.azurecr.io/nasaspaceappsapi:latest
+   ```
+
+2. **Create an App Service**
+   ```bash
+   # Create App Service plan
+   az appservice plan create --name NasaSpaceAppsPlan --resource-group nasaSpaceAppsRg --sku B1 --is-linux
+   
+   # Create web app
+   az webapp create --resource-group nasaSpaceAppsRg --plan NasaSpaceAppsPlan --name <your-app-name> --deployment-container-image-name <your-acr-name>.azurecr.io/nasaspaceappsapi:latest
+   
+   # Configure the NASA Earthdata API token
+   az webapp config appsettings set --resource-group nasaSpaceAppsRg --name <your-app-name> --settings EarthdataApi__Token=<your-api-token>
+   ```
+
+### AWS Elastic Beanstalk
+
+1. **Create a Docker image and upload to AWS Elastic Container Registry (ECR)**
+   ```bash
+   # Install and configure AWS CLI
+   aws configure
+   
+   # Create ECR repository
+   aws ecr create-repository --repository-name nasaspaceappsapi
+   
+   # Login to ECR
+   aws ecr get-login-password | docker login --username AWS --password-stdin <your-aws-account-id>.dkr.ecr.<your-region>.amazonaws.com
+   
+   # Tag your image
+   docker tag nasaspaceappsapi <your-aws-account-id>.dkr.ecr.<your-region>.amazonaws.com/nasaspaceappsapi:latest
+   
+   # Push to ECR
+   docker push <your-aws-account-id>.dkr.ecr.<your-region>.amazonaws.com/nasaspaceappsapi:latest
+   ```
+
+2. **Deploy to Elastic Beanstalk**
+   - Create a `Dockerrun.aws.json` file in your project root:
+     ```json
+     {
+       "AWSEBDockerrunVersion": "1",
+       "Image": {
+         "Name": "<your-aws-account-id>.dkr.ecr.<your-region>.amazonaws.com/nasaspaceappsapi:latest",
+         "Update": "true"
+       },
+       "Ports": [
+         {
+           "ContainerPort": "80"
+         }
+       ],
+       "Volumes": [],
+       "Logging": "/var/log/nginx"
+     }
+     ```
+   - Create an Elastic Beanstalk environment through the AWS console
+   - Upload the `Dockerrun.aws.json` file
+   - Set environment variables:
+     - `EarthdataApi__Token` = `YOUR_EARTHDATA_API_TOKEN`
 
 ## 📞 Support
 

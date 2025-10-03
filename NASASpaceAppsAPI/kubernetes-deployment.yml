@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nasaspaceappsapi
+  labels:
+    app: nasaspaceappsapi
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nasaspaceappsapi
+  template:
+    metadata:
+      labels:
+        app: nasaspaceappsapi
+    spec:
+      containers:
+      - name: nasaspaceappsapi
+        image: nasaspaceappsapi:latest
+        ports:
+        - containerPort: 80
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: EarthdataApi__Token
+          valueFrom:
+            secretKeyRef:
+              name: nasa-secrets
+              key: earthdata-api-token
+        resources:
+          limits:
+            cpu: "1"
+            memory: "512Mi"
+          requests:
+            cpu: "0.5"
+            memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nasaspaceappsapi-service
+spec:
+  selector:
+    app: nasaspaceappsapi
+  ports:
+  - port: 80
+    targetPort: 80
+  type: LoadBalancer
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: nasa-secrets
+type: Opaque
+data:
+  # Base64 encoded token (replace with actual token)
+  # Use: echo -n "YOUR_TOKEN" | base64
+  earthdata-api-token: YOUR_BASE64_ENCODED_TOKEN

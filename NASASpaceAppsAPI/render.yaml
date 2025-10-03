@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: nasaspaceappsapi
+    env: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: EarthdataApi__Token
+        sync: false
+    healthCheckPath: /api/paradeweather/health
+    plan: starter
+    region: ohio
+    numInstances: 1

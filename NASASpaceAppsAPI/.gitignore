@@ -1,0 +1,43 @@
+# .NET build output
+bin/
+obj/
+
+# Visual Studio files
+.vs/
+*.user
+*.userosscache
+*.suo
+*.userprefs
+
+# Rider files
+.idea/
+
+# User secrets
+*.Development.json
+appsettings.*.json
+
+# Exclude production config
+!appsettings.json
+
+# Docker
+*.env
+
+# Other
+*.swp
+*.*~
+project.lock.json
+.DS_Store
+*.pyc
+
+# Logs
+logs/
+*.log
+
+# User-specific files
+.vscode/
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# Local development environment
+.env.local
+.env.development.local
