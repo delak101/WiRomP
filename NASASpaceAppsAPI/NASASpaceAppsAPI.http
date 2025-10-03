@@ -1,0 +1,6 @@
+@NASASpaceAppsAPI_HostAddress = http://localhost:5293
+
+GET {{NASASpaceAppsAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
